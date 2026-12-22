@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BranchOut — CS · Physics · Business</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #F4EEE8;
+      --paper: #FBF8F4;
+      --espresso: #2B211D;
+      --vermilion: #DF2E07;
+      --blush: #D7BAAB;
+      --taupe: #8A756E;
+      --stone: #A9938A;
+      --shadow-hard: 4px 4px 0 #2B211D;
+      --shadow-sm: 2px 2px 0 #2B211D;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--espresso);
+      color: var(--cream);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-brand { font-family: 'Silkscreen', 'Space Grotesk', monospace; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    .hidden { display: none !important; }
+
+    /* Tactile retro buttons */
+    .btn {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      border: 2px solid var(--espresso);
+      border-radius: 10px;
+      box-shadow: var(--shadow-hard);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--espresso);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--espresso);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-vermilion { background: var(--vermilion); color: var(--cream); }
+    .btn-cream { background: var(--cream); color: var(--espresso); }
+    .btn-blush { background: var(--blush); color: var(--espresso); }
+    .btn-espresso { background: var(--espresso); color: var(--cream); border-color: var(--cream); }
+
+    /* Top utility bar */
+    .top-bar {
+      position: relative;
+      z-index: 20;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--vermilion);
+      border: 2px solid var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--cream);
+    }
+
+    .subj-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(244, 238, 232, 0.08);
+      border: 2px solid rgba(215, 186, 171, 0.45);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .subj-tab {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--blush);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .subj-tab.active {
+      background: var(--cream);
+      color: var(--espresso);
+    }
+
+    /* Main stage matching screenshot structure */
+    .game-stage {
+      position: relative;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 4px 20px 24px;
+      min-height: calc(100vh - 68px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Huge bold prompt headline above tree */
+    .prompt-header {
+      position: relative;
+      z-index: 10;
+      max-width: 780px;
+      margin: 8px auto 0;
+      width: 100%;
+    }
+    .prompt-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--blush);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .prompt-headline {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(32px, 6.2vw, 60px);
+      line-height: 0.94;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin: 0;
+    }
+
+    /* Full-width symmetric wireframe binary tree arena */
+    .tree-arena {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 360px;
+      height: clamp(340px, 50vh, 460px);
+      margin-top: 6px;
+    }
+
+    #tree-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Floating tilted score card over active node */
+    .score-card-float {
+      position: absolute;
+      z-index: 15;
+      width: 186px;
+      background: var(--blush);
+      color: var(--espresso);
+      border: 2px solid var(--espresso);
+      border-radius: 6px;
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45);
+      padding: 12px 12px 11px;
+      text-align: center;
+      transform: translate(-50%, -12%) rotate(-2deg);
+      pointer-events: none;
+      animation: cardPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .score-card-float.asymptote {
+      background: var(--vermilion);
+      color: var(--cream);
+    }
+    .score-card-float .tier-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 2px solid currentColor;
+      margin: 0 auto 6px;
+    }
+    .score-card-float .tier-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .score-card-float .tier-score {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.02;
+      margin: 2px 0;
+    }
+    .score-card-float .tier-term {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+    .score-card-float .tier-caption {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 10px;
+      opacity: 0.82;
+      line-height: 1.25;
+    }
+
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translate(-50%, -4%) rotate(-5deg) scale(0.86); }
+      100% { opacity: 1; transform: translate(-50%, -12%) rotate(-2deg) scale(1); }
+    }
+
+    /* Full-width cream input bar sitting over lower tree area */
+    .input-overlay-wrap {
+      position: relative;
+      z-index: 18;
+      max-width: 780px;
+      width: 100%;
+      margin: -98px auto 0;
+    }
+
+    .cream-input-box {
+      background: var(--cream);
+      border: 2px solid var(--espresso);
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.35);
+      padding: 10px 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cream-input-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--taupe);
+    }
+    .cream-input-field {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(20px, 3.2vw, 28px);
+      font-weight: 700;
+      color: var(--espresso);
+      caret-color: var(--vermilion);
+      padding: 2px 0;
+    }
+    .cream-input-field::placeholder {
+      color: var(--stone);
+      font-weight: 600;
+    }
+
+    .feedback-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FF8E72;
+      min-height: 16px;
+      margin-top: 6px;
+      padding-left: 2px;
+    }
+
+    /* Bottom control strip */
+    .control-strip {
+      position: relative;
+      z-index: 18;
+      max-width: 780px;
+      width: 100%;
+      margin: 6px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ctrl-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: var(--cream);
+      color: var(--espresso);
+      border: 2px solid var(--espresso);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      height: 40px;
+      padding: 0 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease;
+    }
+    .ctrl-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+    }
+    .ctrl-btn.icon-only {
+      width: 40px;
+      padding: 0;
+      font-size: 18px;
+    }
+    .ctrl-btn.next-btn {
+      background: var(--cream);
+      color: var(--espresso);
+      padding: 0 20px;
+    }
+    .ctrl-btn.next-btn.submit-ready {
+      background: var(--vermilion);
+      color: var(--cream);
+    }
+
+    .depth-pill {
+      background: var(--cream);
+      color: var(--espresso);
+      border: 2px solid var(--espresso);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      height: 40px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .depth-pill.urgent #timer-val {
+      color: var(--vermilion);
+    }
+
+    /* Animations */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .anim-shake { animation: shakeX 0.3s ease; }
+
+    /* Overlays (Start Screen & Summary Modal) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(43, 33, 29, 0.9);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--cream);
+      color: var(--espresso);
+      border: 2px solid var(--espresso);
+      border-radius: 16px;
+      box-shadow: 8px 8px 0 #DF2E07;
+      max-width: 520px;
+      width: 100%;
+      padding: 28px;
+    }
+
+    .scroll-box {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: all 0.2s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-pill {
+      background: var(--vermilion);
+      color: var(--cream);
+      border: 2px solid var(--espresso);
+      box-shadow: 3px 3px 0 var(--espresso);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast -->
+  <div id="toast"><div id="toast-inner" class="toast-pill">Copied to clipboard</div></div>
+
+  <!-- MINIMAL LANDING SPLASH -->
+  <div id="landing-overlay" class="overlay" style="background:rgba(43,33,29,0.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:50;">
+    <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px;padding:0 16px;">
+      <h1 class="font-brand" style="font-size:clamp(42px,10vw,86px);line-height:1;margin:0;font-weight:700;letter-spacing:-0.02em;color:var(--cream);text-transform:uppercase;text-shadow:4px 4px 0 var(--espresso);">
+        BranchOut
+      </h1>
+      <p class="font-mono" style="margin:0;font-size:clamp(12px,2vw,14px);font-weight:700;color:var(--blush);max-width:460px;line-height:1.45;">
+        Make like a binary tree and get to the root of it. <span style="opacity:0.75;">(O(log n) effort required.)</span>
+      </p>
+      <button id="btn-landing-start" class="btn btn-vermilion" style="margin-top:8px;padding:16px 34px;font-size:18px;letter-spacing:0.04em;border-color:var(--cream);box-shadow:5px 5px 0 var(--cream);">
+        START <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="start-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <div style="background:#D7BAAB;border:2px solid #2B211D;border-radius:12px;padding:5px;display:flex;gap:5px;margin-bottom:18px;">
+        <button data-subject="cs" class="start-subj-btn btn" style="flex:1;padding:9px 8px;font-size:12px;box-shadow:none;border-color:transparent;">CS</button>
+        <button data-subject="physics" class="start-subj-btn btn" style="flex:1;padding:9px 8px;font-size:12px;box-shadow:none;border-color:transparent;">Physics</button>
+        <button data-subject="business" class="start-subj-btn btn" style="flex:1;padding:9px 8px;font-size:12px;box-shadow:none;border-color:transparent;">Business</button>
+      </div>
+
+      <div class="font-mono" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;text-align:center;">
+        <div style="background:#FBF8F4;border:2px solid #2B211D;border-radius:10px;padding:10px;">
+          <div id="stat-dailies" style="font-size:20px;font-weight:800;">0</div>
+          <div style="font-size:9px;color:#8A756E;font-weight:700;">DAILIES</div>
+        </div>
+        <div style="background:#FBF8F4;border:2px solid #2B211D;border-radius:10px;padding:10px;">
+          <div id="stat-streak" style="font-size:20px;font-weight:800;color:#DF2E07;">0</div>
+          <div style="font-size:9px;color:#8A756E;font-weight:700;">STREAK</div>
+        </div>
+        <div style="background:#FBF8F4;border:2px solid #2B211D;border-radius:10px;padding:10px;">
+          <div id="stat-best" style="font-size:20px;font-weight:800;">0</div>
+          <div style="font-size:9px;color:#8A756E;font-weight:700;">BEST</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;">
+        <button id="btn-play-daily" class="btn btn-vermilion" style="flex:1.4;padding:14px 18px;font-size:15px;">PLAY</button>
+        <button id="btn-play-practice" class="btn btn-cream" style="flex:1;padding:14px 14px;font-size:13px;">PRACTICE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="brand-chip">
+      <div class="brand-mark">ƒ∞</div>
+      <div>
+        <div class="font-brand" style="font-weight:700;font-size:15px;letter-spacing:-0.02em;line-height:1.1;">BranchOut</div>
+        <div id="hdr-meta" class="font-mono" style="font-size:10px;color:#D7BAAB;">CS · SCORE 0 / 700</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button id="btn-open-summary" class="btn btn-blush" style="padding:6px 12px;font-size:11px;box-shadow:2px 2px 0 #1A1310;">SUMMARY</button>
+    </div>
+  </header>
+
+  <!-- MAIN TREE STAGE -->
+  <main class="game-stage">
+    <!-- Big Bold Prompt Headline -->
+    <div class="prompt-header">
+      <div class="prompt-kicker">
+        <span id="round-kicker">ROUND 1 / 7 · HARDWARE</span>
+        <span id="mode-kicker" style="color:#DF2E07;">DAILY</span>
+      </div>
+      <h1 id="prompt-headline" class="prompt-headline">REGISTER IN A CPU</h1>
+    </div>
+
+    <!-- Full-Width Symmetric Wireframe Binary Tree -->
+    <div id="tree-arena" class="tree-arena">
+      <canvas id="tree-canvas"></canvas>
+
+      <!-- Floating Tilted Score Card -->
+      <div id="score-card-float" class="score-card-float hidden">
+        <div class="tier-dot"></div>
+        <div id="card-tier" class="tier-label">OBVIOUS</div>
+        <div id="card-score" class="tier-score">+10</div>
+        <div id="card-term" class="tier-term">Program counter</div>
+        <div id="card-caption" class="tier-caption">The first answer everyone thinks of.</div>
+      </div>
+    </div>
+
+    <!-- Cream Input Bar overlaying lower tree area -->
+    <div class="input-overlay-wrap">
+      <div id="input-box" class="cream-input-box">
+        <label id="input-label" for="answer-input" class="cream-input-label">TYPE YOUR ANSWER</label>
+        <input
+          id="answer-input"
+          class="cream-input-field"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Enter a concept..."
+        />
+      </div>
+      <div id="input-feedback" class="feedback-line"></div>
+    </div>
+
+    <!-- Bottom Control Strip -->
+    <div class="control-strip">
+      <div class="ctrl-left">
+        <button id="btn-mute" class="ctrl-btn icon-only" title="Toggle sound" aria-label="Toggle sound">−</button>
+        <div id="depth-pill" class="depth-pill">
+          <span id="depth-val">DEPTH 0</span>
+          <span>·</span>
+          <span id="timer-val">25</span>
+        </div>
+      </div>
+      <button id="btn-action" class="ctrl-btn next-btn submit-ready">SUBMIT ▲</button>
+    </div>
+  </main>
+
+  <!-- SUMMARY MODAL -->
+  <div id="summary-modal" class="overlay hidden">
+    <div class="modal-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px;">
+        <div>
+          <h2 class="font-display" style="margin:0;font-size:26px;font-weight:800;letter-spacing:-0.02em;text-transform:uppercase;">Run Summary</h2>
+          <div id="sum-sub" class="font-mono" style="font-size:11px;color:#8A756E;font-weight:700;margin-top:2px;"></div>
+        </div>
+        <button id="btn-close-summary" class="btn btn-cream" style="width:34px;height:34px;padding:0;font-size:16px;box-shadow:2px 2px 0 #2B211D;" aria-label="Close summary">×</button>
+      </div>
+
+      <div class="font-mono" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;text-align:center;">
+        <div style="background:#D7BAAB;border:2px solid #2B211D;border-radius:10px;padding:10px;">
+          <div id="sum-total" style="font-size:22px;font-weight:800;">0</div>
+          <div style="font-size:9px;font-weight:700;">TOTAL / 700</div>
+        </div>
+        <div style="background:#FBF8F4;border:2px solid #2B211D;border-radius:10px;padding:10px;">
+          <div id="sum-avg" style="font-size:22px;font-weight:800;color:#DF2E07;">0</div>
+          <div style="font-size:9px;color:#8A756E;font-weight:700;">AVG RARITY</div>
+        </div>
+        <div style="background:#FBF8F4;border:2px solid #2B211D;border-radius:10px;padding:10px;">
+          <div id="sum-streak" style="font-size:22px;font-weight:800;">0</div>
+          <div style="font-size:9px;color:#8A756E;font-weight:700;">STREAK</div>
+        </div>
+      </div>
+
+      <!-- Rank & Percentile Score Card Banner -->
+      <div class="font-mono" style="display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin-bottom:14px;text-align:center;">
+        <div style="background:#2B211D;color:#F4EEE8;border:2px solid #2B211D;border-radius:10px;padding:9px 8px;">
+          <div id="sum-rank" style="font-size:15px;font-weight:800;color:#DF2E07;letter-spacing:0.03em;">S · GRANDMASTER</div>
+          <div style="font-size:8px;color:#D7BAAB;font-weight:700;margin-top:2px;">RANK</div>
+        </div>
+        <div style="background:#FBF8F4;border:2px solid #2B211D;border-radius:10px;padding:9px 8px;">
+          <div id="sum-percentile" style="font-size:18px;font-weight:800;">Top 5%</div>
+          <div style="font-size:8px;color:#8A756E;font-weight:700;margin-top:1px;">PERCENTILE</div>
+        </div>
+        <div style="background:#FBF8F4;border:2px solid #2B211D;border-radius:10px;padding:9px 8px;">
+          <div id="sum-asymptotes" style="font-size:18px;font-weight:800;color:#DF2E07;">0</div>
+          <div style="font-size:8px;color:#8A756E;font-weight:700;margin-top:1px;">ASYMPTOTES</div>
+        </div>
+      </div>
+
+      <div id="sum-list" class="scroll-box"></div>
+
+      <div style="display:flex;gap:10px;">
+        <button id="btn-share" class="btn btn-vermilion" style="flex:1;padding:12px;font-size:13px;">COPY SHARE CARD</button>
+        <button id="btn-restart" class="btn btn-cream" style="flex:1;padding:12px;font-size:13px;">NEW PRACTICE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =====================================================================
+      // 1. Subject Data (CS, Physics, Business — 7 Topics Each)
+      // =====================================================================
+      const SUBJECTS = {
+        cs: {
+          name: 'Computer Science',
+          short: 'CS',
+          plausible: ['bit', 'byte', 'cpu', 'ram', 'rom', 'alu', 'bus', 'cache', 'register', 'node', 'tree', 'graph', 'stack', 'queue', 'hash', 'sort', 'search', 'tcp', 'udp', 'http', 'dns', 'sql', 'key', 'gate', 'logic', 'array', 'list', 'heap', 'compiler', 'kernel', 'thread', 'process'],
+          topics: [
+            {
+              name: 'Hardware',
+              prompt: 'Name a register in a CPU',
+              entries: [
+                { term: 'Program counter', aliases: ['pc'], score: 10 },
+                { term: 'Accumulator', aliases: ['acc'], score: 20 },
+                { term: 'Memory address register', aliases: ['mar'], score: 30 },
+                { term: 'Memory data register', aliases: ['mdr', 'mbr', 'memory buffer register'], score: 40 },
+                { term: 'Current instruction register', aliases: ['cir', 'ir', 'instruction register'], score: 50 },
+                { term: 'Status register', aliases: ['flags register', 'flag register'], score: 75 },
+                { term: 'Stack pointer', aliases: ['sp'], score: 85 },
+                { term: 'Link register', aliases: ['lr'], score: 95 },
+                { term: 'Index register', aliases: ['ix'], score: 100 }
+              ]
+            },
+            {
+              name: 'Data Structures',
+              prompt: 'Name a data structure used in computing',
+              entries: [
+                { term: 'Array', aliases: ['list'], score: 10 },
+                { term: 'Stack', aliases: ['lifo'], score: 20 },
+                { term: 'Queue', aliases: ['fifo'], score: 30 },
+                { term: 'Linked list', aliases: ['singly linked list', 'doubly linked list'], score: 45 },
+                { term: 'Hash table', aliases: ['hash map', 'dictionary'], score: 60 },
+                { term: 'Binary tree', aliases: ['bst', 'binary search tree'], score: 70 },
+                { term: 'Graph', aliases: ['adjacency list'], score: 75 },
+                { term: 'Priority queue', aliases: ['min heap', 'max heap', 'heap'], score: 85 },
+                { term: 'Trie', aliases: ['prefix tree'], score: 95 },
+                { term: 'Fenwick tree', aliases: ['binary indexed tree'], score: 100 }
+              ]
+            },
+            {
+              name: 'Networking',
+              prompt: 'Name a network protocol',
+              entries: [
+                { term: 'HTTP', aliases: ['hypertext transfer protocol'], score: 10 },
+                { term: 'HTTPS', aliases: [], score: 20 },
+                { term: 'TCP', aliases: ['transmission control protocol'], score: 30 },
+                { term: 'IP', aliases: ['internet protocol', 'ipv4', 'ipv6'], score: 35 },
+                { term: 'DNS', aliases: ['domain name system'], score: 45 },
+                { term: 'UDP', aliases: ['user datagram protocol'], score: 55 },
+                { term: 'FTP', aliases: ['sftp', 'file transfer protocol'], score: 60 },
+                { term: 'SMTP', aliases: ['imap', 'pop3'], score: 70 },
+                { term: 'DHCP', aliases: [], score: 80 },
+                { term: 'BGP', aliases: ['border gateway protocol'], score: 95 },
+                { term: 'QUIC', aliases: ['http/3'], score: 100 }
+              ]
+            },
+            {
+              name: 'Algorithms',
+              prompt: 'Name a sorting or searching algorithm',
+              entries: [
+                { term: 'Bubble sort', aliases: ['bubble'], score: 10 },
+                { term: 'Binary search', aliases: [], score: 20 },
+                { term: 'Linear search', aliases: [], score: 25 },
+                { term: 'Merge sort', aliases: ['merge'], score: 40 },
+                { term: 'Quick sort', aliases: ['quicksort'], score: 50 },
+                { term: 'Insertion sort', aliases: ['insertion'], score: 55 },
+                { term: 'Selection sort', aliases: ['selection'], score: 65 },
+                { term: 'Heap sort', aliases: ['heapsort'], score: 80 },
+                { term: 'Radix sort', aliases: ['counting sort'], score: 90 },
+                { term: 'Timsort', aliases: ['shell sort', 'intro sort'], score: 100 }
+              ]
+            },
+            {
+              name: 'Databases',
+              prompt: 'Name a database concept or key',
+              entries: [
+                { term: 'Primary key', aliases: ['pk'], score: 10 },
+                { term: 'Foreign key', aliases: ['fk'], score: 20 },
+                { term: 'SQL', aliases: ['select', 'query'], score: 25 },
+                { term: 'Normalisation', aliases: ['normalization', '1nf', '2nf', '3nf'], score: 45 },
+                { term: 'Composite key', aliases: ['compound key'], score: 55 },
+                { term: 'Referential integrity', aliases: [], score: 70 },
+                { term: 'ACID', aliases: ['atomicity', 'consistency', 'isolation', 'durability'], score: 80 },
+                { term: 'BCNF', aliases: ['boyce codd normal form'], score: 95 },
+                { term: 'Two-phase locking', aliases: ['mvcc'], score: 100 }
+              ]
+            },
+            {
+              name: 'Boolean Logic',
+              prompt: 'Name a logic gate or Boolean law',
+              entries: [
+                { term: 'AND gate', aliases: ['and'], score: 10 },
+                { term: 'OR gate', aliases: ['or'], score: 15 },
+                { term: 'NOT gate', aliases: ['not', 'inverter'], score: 20 },
+                { term: 'XOR gate', aliases: ['xor', 'exclusive or'], score: 40 },
+                { term: 'NAND gate', aliases: ['nand'], score: 50 },
+                { term: 'NOR gate', aliases: ['nor'], score: 55 },
+                { term: 'XNOR gate', aliases: ['xnor'], score: 75 },
+                { term: 'De Morgan\'s laws', aliases: ['de morgan', 'demorgan'], score: 80 },
+                { term: 'Karnaugh map', aliases: ['k-map', 'kmap'], score: 90 },
+                { term: 'Consensus theorem', aliases: ['absorption law'], score: 100 }
+              ]
+            },
+            {
+              name: 'Software',
+              prompt: 'Name a programming paradigm or concept',
+              entries: [
+                { term: 'Object-oriented', aliases: ['oop'], score: 10 },
+                { term: 'Recursion', aliases: ['recursive'], score: 25 },
+                { term: 'Encapsulation', aliases: ['abstraction'], score: 35 },
+                { term: 'Inheritance', aliases: [], score: 40 },
+                { term: 'Polymorphism', aliases: [], score: 55 },
+                { term: 'Functional programming', aliases: ['functional'], score: 70 },
+                { term: 'Declarative programming', aliases: ['declarative'], score: 80 },
+                { term: 'Memoization', aliases: ['dynamic programming'], score: 90 },
+                { term: 'Continuation-passing style', aliases: ['monad', 'currying'], score: 100 }
+              ]
+            }
+          ]
+        },
+        physics: {
+          name: 'Physics',
+          short: 'Physics',
+          plausible: ['force', 'mass', 'wave', 'energy', 'power', 'volt', 'amp', 'ohm', 'joule', 'newton', 'tesla', 'photon', 'quark', 'boson', 'lepton', 'field', 'flux', 'torque', 'momentum', 'entropy', 'gravity', 'charge'],
+          topics: [
+            {
+              name: 'Mechanics',
+              prompt: 'Name a force or quantity in mechanics',
+              entries: [
+                { term: 'Gravity', aliases: ['weight'], score: 10 },
+                { term: 'Friction', aliases: [], score: 15 },
+                { term: 'Velocity', aliases: ['speed'], score: 20 },
+                { term: 'Momentum', aliases: ['impulse'], score: 35 },
+                { term: 'Kinetic energy', aliases: ['ke'], score: 40 },
+                { term: 'Torque', aliases: ['moment'], score: 60 },
+                { term: 'Centripetal force', aliases: ['tension'], score: 65 },
+                { term: 'Angular momentum', aliases: [], score: 80 },
+                { term: 'Coriolis force', aliases: ['buoyancy'], score: 95 },
+                { term: 'Lagrangian', aliases: ['hamiltonian'], score: 100 }
+              ]
+            },
+            {
+              name: 'Electricity',
+              prompt: 'Name an electrical unit or component',
+              entries: [
+                { term: 'Volt', aliases: ['voltage', 'potential difference'], score: 10 },
+                { term: 'Ampere', aliases: ['amp', 'current'], score: 15 },
+                { term: 'Ohm', aliases: ['resistance', 'resistor'], score: 20 },
+                { term: 'Capacitor', aliases: ['farad', 'capacitance'], score: 40 },
+                { term: 'Diode', aliases: ['led'], score: 50 },
+                { term: 'Inductor', aliases: ['henry', 'inductance'], score: 70 },
+                { term: 'Thermistor', aliases: ['ldr'], score: 75 },
+                { term: 'Impedance', aliases: ['reactance'], score: 90 },
+                { term: 'Memristor', aliases: ['josephson junction'], score: 100 }
+              ]
+            },
+            {
+              name: 'Waves',
+              prompt: 'Name a wave phenomenon in physics',
+              entries: [
+                { term: 'Reflection', aliases: [], score: 10 },
+                { term: 'Refraction', aliases: [], score: 20 },
+                { term: 'Diffraction', aliases: [], score: 35 },
+                { term: 'Interference', aliases: ['superposition'], score: 45 },
+                { term: 'Polarisation', aliases: ['polarization'], score: 60 },
+                { term: 'Standing wave', aliases: ['stationary wave', 'resonance'], score: 70 },
+                { term: 'Doppler effect', aliases: ['redshift'], score: 75 },
+                { term: 'Total internal reflection', aliases: ['tir'], score: 85 },
+                { term: 'Birefringence', aliases: ['evanescent wave'], score: 100 }
+              ]
+            },
+            {
+              name: 'Particles',
+              prompt: 'Name a subatomic particle',
+              entries: [
+                { term: 'Proton', aliases: [], score: 10 },
+                { term: 'Electron', aliases: [], score: 10 },
+                { term: 'Neutron', aliases: [], score: 15 },
+                { term: 'Photon', aliases: [], score: 30 },
+                { term: 'Positron', aliases: ['antiproton'], score: 50 },
+                { term: 'Quark', aliases: ['up quark', 'down quark'], score: 60 },
+                { term: 'Neutrino', aliases: ['muon'], score: 75 },
+                { term: 'Gluon', aliases: ['boson', 'higgs boson'], score: 85 },
+                { term: 'Kaon', aliases: ['pion', 'baryon'], score: 95 },
+                { term: 'Tau neutrino', aliases: ['graviton', 'strange quark'], score: 100 }
+              ]
+            },
+            {
+              name: 'Thermodynamics',
+              prompt: 'Name a concept or law in thermodynamics',
+              entries: [
+                { term: 'Temperature', aliases: ['heat'], score: 10 },
+                { term: 'Conduction', aliases: ['convection', 'radiation'], score: 20 },
+                { term: 'Entropy', aliases: [], score: 45 },
+                { term: 'Specific heat capacity', aliases: ['heat capacity'], score: 55 },
+                { term: 'Latent heat', aliases: [], score: 65 },
+                { term: 'Ideal gas law', aliases: ['boyle\'s law'], score: 75 },
+                { term: 'Absolute zero', aliases: ['kelvin'], score: 80 },
+                { term: 'Carnot cycle', aliases: ['adiabatic'], score: 90 },
+                { term: 'Enthalpy', aliases: ['boltzmann constant', 'gibbs free energy'], score: 100 }
+              ]
+            },
+            {
+              name: 'Fields',
+              prompt: 'Name a field or magnetic concept',
+              entries: [
+                { term: 'Magnetic field', aliases: ['magnetism'], score: 10 },
+                { term: 'Electric field', aliases: [], score: 20 },
+                { term: 'Gravitational field', aliases: [], score: 25 },
+                { term: 'Magnetic flux', aliases: ['flux', 'weber'], score: 50 },
+                { term: 'Tesla', aliases: ['flux density'], score: 60 },
+                { term: 'Faraday\'s law', aliases: ['lenz\'s law'], score: 75 },
+                { term: 'Lorentz force', aliases: [], score: 85 },
+                { term: 'Eddy current', aliases: ['hysteresis'], score: 95 },
+                { term: 'Maxwell\'s equations', aliases: ['gauss\'s law'], score: 100 }
+              ]
+            },
+            {
+              name: 'Quantum',
+              prompt: 'Name a quantum or modern physics term',
+              entries: [
+                { term: 'Photon', aliases: ['light'], score: 10 },
+                { term: 'Quantum', aliases: ['planck constant'], score: 25 },
+                { term: 'Photoelectric effect', aliases: ['work function'], score: 45 },
+                { term: 'Wave-particle duality', aliases: ['de broglie'], score: 60 },
+                { term: 'Uncertainty principle', aliases: ['heisenberg'], score: 70 },
+                { term: 'Quantum tunnelling', aliases: ['tunneling'], score: 80 },
+                { term: 'Entanglement', aliases: ['superposition'], score: 85 },
+                { term: 'Wavefunction', aliases: ['schrodinger'], score: 95 },
+                { term: 'Pauli exclusion principle', aliases: ['zero-point energy'], score: 100 }
+              ]
+            }
+          ]
+        },
+        business: {
+          name: 'Business',
+          short: 'Business',
+          plausible: ['profit', 'cost', 'revenue', 'brand', 'market', 'price', 'sales', 'share', 'stock', 'cash', 'debt', 'loan', 'tax', 'margin', 'asset', 'equity', 'supply', 'demand', 'swot', 'pestle', 'kpi', 'roi'],
+          topics: [
+            {
+              name: 'Marketing',
+              prompt: 'Name a marketing strategy or concept',
+              entries: [
+                { term: 'Advertising', aliases: ['ads'], score: 10 },
+                { term: 'Branding', aliases: ['brand'], score: 15 },
+                { term: 'Market research', aliases: ['survey'], score: 25 },
+                { term: 'Pricing strategy', aliases: ['price skimming', 'penetration pricing'], score: 45 },
+                { term: 'Segmentation', aliases: ['target market'], score: 55 },
+                { term: 'USP', aliases: ['unique selling point'], score: 65 },
+                { term: 'Product life cycle', aliases: ['boston matrix'], score: 75 },
+                { term: 'Guerrilla marketing', aliases: ['viral marketing'], score: 85 },
+                { term: 'Loss leader', aliases: ['price elasticity'], score: 95 },
+                { term: 'Omnichannel attribution', aliases: ['blue ocean strategy'], score: 100 }
+              ]
+            },
+            {
+              name: 'Finance',
+              prompt: 'Name a financial metric or document',
+              entries: [
+                { term: 'Profit', aliases: ['net profit', 'gross profit'], score: 10 },
+                { term: 'Revenue', aliases: ['turnover', 'sales'], score: 15 },
+                { term: 'Cash flow', aliases: ['cash flow forecast'], score: 30 },
+                { term: 'Balance sheet', aliases: ['income statement'], score: 45 },
+                { term: 'Break-even', aliases: ['break even', 'breakeven'], score: 55 },
+                { term: 'ROI', aliases: ['return on investment', 'roce'], score: 65 },
+                { term: 'Gross margin', aliases: ['profit margin'], score: 75 },
+                { term: 'Liquidity', aliases: ['current ratio', 'acid test'], score: 85 },
+                { term: 'Gearing ratio', aliases: ['working capital'], score: 95 },
+                { term: 'EBITDA', aliases: ['discounted cash flow', 'npv'], score: 100 }
+              ]
+            },
+            {
+              name: 'Operations',
+              prompt: 'Name an operations or production method',
+              entries: [
+                { term: 'Batch production', aliases: ['mass production', 'flow production'], score: 15 },
+                { term: 'Quality control', aliases: ['qa', 'quality assurance'], score: 25 },
+                { term: 'Just-in-time', aliases: ['jit'], score: 45 },
+                { term: 'Lean production', aliases: ['kaizen'], score: 60 },
+                { term: 'Economies of scale', aliases: [], score: 65 },
+                { term: 'Capacity utilisation', aliases: ['capacity utilization'], score: 75 },
+                { term: 'Buffer stock', aliases: ['lead time'], score: 85 },
+                { term: 'Critical path analysis', aliases: ['cpa'], score: 95 },
+                { term: 'Six Sigma', aliases: ['total quality management', 'tqm'], score: 100 }
+              ]
+            },
+            {
+              name: 'HR & People',
+              prompt: 'Name an HR or motivation concept',
+              entries: [
+                { term: 'Salary', aliases: ['pay', 'wages'], score: 10 },
+                { term: 'Bonus', aliases: ['commission'], score: 20 },
+                { term: 'Training', aliases: ['induction'], score: 25 },
+                { term: 'Delegation', aliases: ['empowerment'], score: 45 },
+                { term: 'Maslow\'s hierarchy', aliases: ['maslow'], score: 55 },
+                { term: 'Herzberg', aliases: ['two factor theory'], score: 70 },
+                { term: 'Span of control', aliases: ['chain of command'], score: 80 },
+                { term: 'Delayering', aliases: ['matrix structure'], score: 90 },
+                { term: 'Taylorism', aliases: ['piece rate', 'mayo'], score: 100 }
+              ]
+            },
+            {
+              name: 'Strategy',
+              prompt: 'Name a business analysis tool or framework',
+              entries: [
+                { term: 'SWOT', aliases: ['swot analysis'], score: 10 },
+                { term: 'PESTLE', aliases: ['pest', 'pestle analysis'], score: 25 },
+                { term: 'Business plan', aliases: ['mission statement'], score: 35 },
+                { term: 'Porter\'s five forces', aliases: ['five forces'], score: 60 },
+                { term: 'Ansoff matrix', aliases: ['ansoff'], score: 70 },
+                { term: 'Boston matrix', aliases: ['bcg matrix'], score: 75 },
+                { term: 'Decision tree', aliases: ['expected value'], score: 85 },
+                { term: 'Balanced scorecard', aliases: ['kaplan and norton'], score: 95 },
+                { term: 'PESTEL value chain', aliases: ['blue ocean', 'elkington triple bottom line'], score: 100 }
+              ]
+            },
+            {
+              name: 'Ownership',
+              prompt: 'Name a type of business ownership',
+              entries: [
+                { term: 'Sole trader', aliases: ['sole proprietorship'], score: 10 },
+                { term: 'Partnership', aliases: [], score: 20 },
+                { term: 'Franchise', aliases: [], score: 35 },
+                { term: 'Limited company', aliases: ['ltd', 'private limited company'], score: 45 },
+                { term: 'PLC', aliases: ['public limited company', 'corporation'], score: 55 },
+                { term: 'Cooperative', aliases: ['co-op'], score: 70 },
+                { term: 'Social enterprise', aliases: ['charity', 'non-profit'], score: 80 },
+                { term: 'Joint venture', aliases: ['holding company'], score: 90 },
+                { term: 'Community interest company', aliases: ['llp'], score: 100 }
+              ]
+            },
+            {
+              name: 'Economics',
+              prompt: 'Name an external economic factor',
+              entries: [
+                { term: 'Inflation', aliases: [], score: 10 },
+                { term: 'Interest rate', aliases: ['interest rates'], score: 15 },
+                { term: 'Recession', aliases: ['boom'], score: 25 },
+                { term: 'Taxation', aliases: ['vat', 'tax', 'corporation tax'], score: 35 },
+                { term: 'Exchange rate', aliases: ['currency'], score: 50 },
+                { term: 'Unemployment', aliases: [], score: 55 },
+                { term: 'GDP', aliases: ['economic growth'], score: 65 },
+                { term: 'Tariff', aliases: ['protectionism', 'subsidy'], score: 85 },
+                { term: 'Quantitative easing', aliases: ['stagflation'], score: 100 }
+              ]
+            }
+          ]
+        }
+      };
+
+      // =====================================================================
+      // 2. Constants, State & DOM References
+      // =====================================================================
+      const ROUND_SEC = 25;
+      const state = {
+        subjectKey: 'cs',
+        mode: 'daily',
+        rounds: [],
+        idx: 0,
+        phase: 'start', // 'start' | 'playing' | 'revealed' | 'finished'
+        used: new Set(),
+        path: [0],
+        activeDepth: 0,
+        timeLeft: ROUND_SEC,
+        timerId: null
+      };
+
+      const el = {
+        toast: document.getElementById('toast'),
+        toastInner: document.getElementById('toast-inner'),
+        landingOverlay: document.getElementById('landing-overlay'),
+        startOverlay: document.getElementById('start-overlay'),
+        summaryModal: document.getElementById('summary-modal'),
+        hdrMeta: document.getElementById('hdr-meta'),
+        roundKicker: document.getElementById('round-kicker'),
+        modeKicker: document.getElementById('mode-kicker'),
+        promptHeadline: document.getElementById('prompt-headline'),
+        treeArena: document.getElementById('tree-arena'),
+        canvas: document.getElementById('tree-canvas'),
+        scoreCard: document.getElementById('score-card-float'),
+        cardTier: document.getElementById('card-tier'),
+        cardScore: document.getElementById('card-score'),
+        cardTerm: document.getElementById('card-term'),
+        cardCaption: document.getElementById('card-caption'),
+        inputBox: document.getElementById('input-box'),
+        inputLabel: document.getElementById('input-label'),
+        input: document.getElementById('answer-input'),
+        feedback: document.getElementById('input-feedback'),
+        btnMute: document.getElementById('btn-mute'),
+        depthPill: document.getElementById('depth-pill'),
+        depthVal: document.getElementById('depth-val'),
+        timerVal: document.getElementById('timer-val'),
+        btnAction: document.getElementById('btn-action')
+      };
+
+      const ctx = el.canvas.getContext('2d');
+      let logicalW = 800;
+      let logicalH = 400;
+      let dpr = 1;
+
+      // =====================================================================
+      // 3. Web Audio Synth
+      // =====================================================================
+      const Audio = (() => {
+        let actx = null;
+        let muted = false;
+        function ensure() {
+          if (!actx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) actx = new Ctx();
+          }
+          if (actx && actx.state === 'suspended') actx.resume();
+        }
+        function tone(freq, dur = 0.08, type = 'triangle', gainVal = 0.08, delay = 0) {
+          if (muted) return;
+          ensure();
+          if (!actx) return;
+          const t = actx.currentTime + delay;
+          const osc = actx.createOscillator();
+          const g = actx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(gainVal, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g);
+          g.connect(actx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        }
+        return {
+          toggleMute() { muted = !muted; return muted; },
+          click() { tone(520, 0.04, 'square', 0.04); },
+          tick(urgent) { tone(urgent ? 880 : 620, 0.035, 'square', urgent ? 0.05 : 0.025); },
+          error() { tone(160, 0.14, 'sawtooth', 0.07); tone(120, 0.14, 'sawtooth', 0.07, 0.07); },
+          score(s) {
+            if (s >= 90) { tone(523, 0.12, 'triangle', 0.09); tone(659, 0.12, 'triangle', 0.09, 0.08); tone(1046, 0.28, 'triangle', 0.1, 0.16); }
+            else if (s >= 60) { tone(440, 0.12, 'triangle', 0.08); tone(660, 0.18, 'triangle', 0.08, 0.08); }
+            else if (s > 0) { tone(360, 0.14, 'triangle', 0.07); }
+            else { tone(150, 0.2, 'sawtooth', 0.06); }
+          }
+        };
+      })();
+
+      // =====================================================================
+      // 4. Helpers & Persistence
+      // =====================================================================
+      function curSubj() {
+        return SUBJECTS[state.subjectKey] || SUBJECTS.cs;
+      }
+
+      function norm(s) {
+        return String(s || '').toLowerCase().trim().replace(/[^a-z0-9+ ]+/g, '').replace(/\s+/g, ' ');
+      }
+
+      function hashStr(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return Math.abs(h);
+      }
+
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function totalScore() {
+        return state.rounds.reduce((sum, r) => sum + (r.result ? r.result.score : 0), 0);
+      }
+
+      function statsKey() {
+        return `daily_asymptote_stats_${state.subjectKey}`;
+      }
+
+      function loadStats() {
+        try {
+          const raw = localStorage.getItem(statsKey());
+          if (raw) return JSON.parse(raw);
+        } catch {}
+        return { dailies: 0, streak: 0, best: 0, lastKey: '' };
+      }
+
+      function saveStats(st) {
+        try { localStorage.setItem(statsKey(), JSON.stringify(st)); } catch {}
+      }
+
+      function tierMeta(score) {
+        if (score >= 95) return { label: 'ASYMPTOTE', caption: 'Near-impossible pull. Elite depth.', isAsymptote: true };
+        if (score >= 80) return { label: 'RARE', caption: 'Deep cut few players recall.', isAsymptote: false };
+        if (score >= 55) return { label: 'SHARP', caption: 'Solid niche knowledge.', isAsymptote: false };
+        if (score >= 30) return { label: 'COMMON', caption: 'Well-known course staple.', isAsymptote: false };
+        if (score > 0) return { label: 'OBVIOUS', caption: 'The first answer everyone thinks of.', isAsymptote: false };
+        return { label: 'MISSED', caption: 'Out of time on this branch.', isAsymptote: false };
+      }
+
+      function computeRankAndPercentile(score) {
+        const pct = Math.max(1, Math.min(99, Math.round(100 - (score / 700) * 98)));
+        if (score >= 600) return { rank: 'S+ · ASYMPTOTE', percentile: `Top ${Math.max(1, pct)}%` };
+        if (score >= 500) return { rank: 'S · GRANDMASTER', percentile: `Top ${pct}%` };
+        if (score >= 400) return { rank: 'A · SPECIALIST', percentile: `Top ${pct}%` };
+        if (score >= 300) return { rank: 'B · SCHOLAR', percentile: `Top ${pct}%` };
+        if (score >= 200) return { rank: 'C · CONTENDER', percentile: `Top ${pct}%` };
+        if (score >= 100) return { rank: 'D · EXPLORER', percentile: `Top ${pct}%` };
+        return { rank: 'E · ROOKIE', percentile: `Top ${pct}%` };
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastInner.textContent = msg;
+        el.toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
+      }
+
+      // =====================================================================
+      // 5. Perfectly Symmetric Wireframe Binary Tree Renderer (Dynamic Depth)
+      // =====================================================================
+      function getMaxDepth() {
+        return Math.max(1, state.rounds.length || 7);
+      }
+
+      function resizeCanvas() {
+        const rect = el.treeArena.getBoundingClientRect();
+        logicalW = Math.max(1, Math.round(rect.width));
+        logicalH = Math.max(1, Math.round(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        el.canvas.width = Math.round(logicalW * dpr);
+        el.canvas.height = Math.round(logicalH * dpr);
+        positionFloatingCard();
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => resizeCanvas()).observe(el.treeArena);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      function getNodePos(depth, index) {
+        const maxDepth = getMaxDepth();
+        const padTop = 28;
+        const usableH = Math.max(160, logicalH - padTop - 22);
+        const y = padTop + (depth / maxDepth) * usableH;
+        const count = Math.pow(2, depth);
+        // Exact symmetric spacing across full canvas width:
+        const x = (logicalW / count) * (index + 0.5);
+        return { x, y };
+      }
+
+      function positionFloatingCard() {
+        if (el.scoreCard.classList.contains('hidden')) return;
+        const maxDepth = getMaxDepth();
+        const d = Math.min(maxDepth, Math.max(1, state.activeDepth));
+        const idx = state.path[d] ?? 0;
+        const pos = getNodePos(d, idx);
+        const clampedX = Math.max(104, Math.min(logicalW - 104, pos.x));
+        const clampedY = Math.max(24, Math.min(logicalH - 170, pos.y));
+        el.scoreCard.style.left = `${clampedX}px`;
+        el.scoreCard.style.top = `${clampedY}px`;
+      }
+
+      function drawTree(ts) {
+        // Reset transform every frame so DPR NEVER compounds
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, logicalW, logicalH);
+
+        const maxDepth = getMaxDepth(); // Dynamic depth matching question count (e.g. 7 -> 128 leaves)
+        const pulse = 0.5 + 0.5 * Math.sin(ts * 0.006);
+
+        // 1. Subtle wireframe edges scaled down gracefully at deeper levels
+        for (let d = 0; d < maxDepth; d++) {
+          const count = Math.pow(2, d);
+          const alpha = d >= 6 ? 0.16 : d === 5 ? 0.24 : 0.42;
+          ctx.lineWidth = d >= 6 ? 0.65 : d === 5 ? 0.85 : 1.25;
+          ctx.strokeStyle = `rgba(215, 186, 171, ${alpha})`;
+          ctx.beginPath();
+          for (let i = 0; i < count; i++) {
+            const p = getNodePos(d, i);
+            const left = getNodePos(d + 1, i * 2);
+            const right = getNodePos(d + 1, i * 2 + 1);
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(left.x, left.y);
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(right.x, right.y);
+          }
+          ctx.stroke();
+        }
+
+        // 2. Active vivid vermilion traversal path
+        if (state.path.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = '#DF2E07';
+          ctx.lineWidth = 3;
+          ctx.shadowColor = '#DF2E07';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          for (let d = 0; d < Math.min(state.path.length, maxDepth + 1); d++) {
+            const pt = getNodePos(d, state.path[d]);
+            if (d === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Hollow circular nodes at every vertex (scaled for high-density levels 6–7)
+        for (let d = 0; d <= maxDepth; d++) {
+          const count = Math.pow(2, d);
+          const baseRadius = d === 0 ? 6.5 : d <= 4 ? 3.8 : d === 5 ? 2.6 : d === 6 ? 1.8 : 1.25;
+          const baseStroke = d >= 6 ? 0.75 : d === 5 ? 1.0 : 1.5;
+          const strokeAlpha = d >= 6 ? 0.42 : d === 5 ? 0.58 : 0.78;
+          for (let i = 0; i < count; i++) {
+            const pt = getNodePos(d, i);
+            const isOnPath = d < state.path.length && state.path[d] === i;
+            const isHead = d === Math.min(state.activeDepth, maxDepth) && isOnPath;
+
+            if (isHead) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, 10 + pulse * 2.5, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(223, 46, 7, 0.25)';
+              ctx.fill();
+              ctx.restore();
+            }
+
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, isHead ? 5.5 : isOnPath ? Math.max(baseRadius, 3.6) : baseRadius, 0, Math.PI * 2);
+            if (d === 0 || isHead) {
+              ctx.fillStyle = '#DF2E07';
+              ctx.strokeStyle = '#F4EEE8';
+              ctx.lineWidth = 2;
+            } else if (isOnPath) {
+              ctx.fillStyle = '#D7BAAB';
+              ctx.strokeStyle = '#DF2E07';
+              ctx.lineWidth = 2;
+            } else {
+              ctx.fillStyle = '#2B211D';
+              ctx.strokeStyle = `rgba(244, 238, 232, ${strokeAlpha})`;
+              ctx.lineWidth = baseStroke;
+            }
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // 4. Crisp ROOT label centered right next to level 0
+        const root = getNodePos(0, 0);
+        ctx.font = '800 12px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#F4EEE8';
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText('ROOT', root.x + 14, root.y);
+
+        requestAnimationFrame(drawTree);
+      }
+
+      // =====================================================================
+      // 6. Game Logic
+      // =====================================================================
+      function applySubject(key) {
+        state.subjectKey = key;
+        document.querySelectorAll('.start-subj-btn').forEach((b) => {
+          const active = b.dataset.subject === key;
+          b.style.background = active ? '#2B211D' : 'transparent';
+          b.style.color = active ? '#F4EEE8' : '#2B211D';
+        });
+        document.querySelectorAll('.hdr-subj-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.subject === key);
+        });
+        const st = loadStats();
+        document.getElementById('stat-dailies').textContent = st.dailies;
+        document.getElementById('stat-streak').textContent = st.streak;
+        document.getElementById('stat-best').textContent = st.best;
+        el.hdrMeta.textContent = `${curSubj().short} · SCORE ${totalScore()} / 700`;
+      }
+
+      function evaluateGuess(raw, round, isTimeout = false) {
+        if (isTimeout) return { term: 'TIME UP', score: 0 };
+        const n = norm(raw);
+        if (!n) return { error: `Type a ${curSubj().name} concept first.` };
+        if (state.used.has(n)) return { error: 'Already used in this run — try another.' };
+
+        const topic = curSubj().topics[round.topicId];
+        for (const e of topic.entries) {
+          const forms = [norm(e.term), ...(e.aliases || []).map(norm)];
+          if (forms.includes(n)) return { term: e.term, score: e.score };
+        }
+
+        // Cross-topic credit
+        for (let i = 0; i < curSubj().topics.length; i++) {
+          if (i === round.topicId) continue;
+          for (const e of curSubj().topics[i].entries) {
+            const forms = [norm(e.term), ...(e.aliases || []).map(norm)];
+            if (forms.includes(n)) {
+              return { term: e.term, score: Math.max(10, Math.round(e.score * 0.55)) };
+            }
+          }
+        }
+
+        // Plausible heuristic
+        const looksValid = curSubj().plausible.some((p) => n.includes(p)) ||
+          (n.length >= 4 && /^[a-z0-9 +]+$/.test(n) && !/^(test|asdf|qwerty|idk|none|null)$/.test(n));
+        if (looksValid) {
+          return { term: raw.trim(), score: 25 + (hashStr(n + round.topicId) % 45) };
+        }
+
+        return { error: `Not recognised as a ${curSubj().short} term.` };
+      }
+
+      function stopTimer() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function updateDepthBar() {
+        const secs = Math.max(0, Math.ceil(state.timeLeft));
+        el.depthVal.textContent = `DEPTH ${state.activeDepth}`;
+        el.timerVal.textContent = String(secs);
+        el.depthPill.classList.toggle('urgent', secs <= 8);
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.timeLeft = ROUND_SEC;
+        updateDepthBar();
+        let lastSec = ROUND_SEC;
+        state.timerId = setInterval(() => {
+          if (state.phase !== 'playing') { stopTimer(); return; }
+          state.timeLeft -= 0.1;
+          const c = Math.ceil(state.timeLeft);
+          if (c < lastSec && c > 0 && c <= 8) Audio.tick(c <= 4);
+          lastSec = c;
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            stopTimer();
+            updateDepthBar();
+            submitAnswer(true);
+            return;
+          }
+          updateDepthBar();
+        }, 100);
+      }
+
+      function startRun(mode = 'daily') {
+        stopTimer();
+        state.mode = mode;
+        state.rounds = curSubj().topics.map((t, i) => ({
+          topicId: i,
+          name: t.name,
+          prompt: t.prompt,
+          result: null
+        }));
+        state.idx = 0;
+        state.phase = 'playing';
+        state.used.clear();
+        state.path = [0];
+        state.activeDepth = 0;
+
+        el.startOverlay.classList.add('hidden');
+        el.summaryModal.classList.add('hidden');
+        el.scoreCard.classList.add('hidden');
+        el.modeKicker.textContent = mode === 'daily' ? 'DAILY' : 'PRACTICE';
+
+        resizeCanvas();
+        renderRound();
+        startTimer();
+        setTimeout(() => el.input.focus(), 60);
+      }
+
+      function renderRound() {
+        const r = state.rounds[state.idx];
+        el.hdrMeta.textContent = `${curSubj().short} · SCORE ${totalScore()} / 700`;
+        el.roundKicker.textContent = `ROUND ${state.idx + 1} / 7 · ${r.name.toUpperCase()}`;
+        el.promptHeadline.textContent = r.prompt.toUpperCase();
+        el.feedback.textContent = '';
+
+        if (state.phase === 'playing') {
+          el.inputLabel.textContent = 'TYPE YOUR ANSWER';
+          el.input.readOnly = false;
+          el.input.value = '';
+          el.btnAction.textContent = 'SUBMIT ▲';
+          el.btnAction.classList.add('submit-ready');
+          el.scoreCard.classList.add('hidden');
+        } else if (state.phase === 'revealed' && r.result) {
+          el.inputLabel.textContent = 'ENTER FOR THE NEXT PROMPT';
+          el.input.readOnly = true;
+          el.btnAction.textContent = state.idx === 6 ? 'SUMMARY ▼' : 'NEXT ▼';
+          el.btnAction.classList.remove('submit-ready');
+
+          const meta = tierMeta(r.result.score);
+          el.cardTier.textContent = meta.label;
+          el.cardScore.textContent = `+${r.result.score}`;
+          el.cardTerm.textContent = r.result.term;
+          el.cardCaption.textContent = meta.caption;
+          el.scoreCard.classList.toggle('asymptote', meta.isAsymptote);
+          el.scoreCard.classList.remove('hidden');
+          // Retrigger pop animation
+          el.scoreCard.style.animation = 'none';
+          void el.scoreCard.offsetWidth;
+          el.scoreCard.style.animation = '';
+          positionFloatingCard();
+        }
+        updateDepthBar();
+      }
+
+      function submitAnswer(isTimeout = false) {
+        if (state.phase !== 'playing') return;
+        const r = state.rounds[state.idx];
+        const res = evaluateGuess(el.input.value, r, isTimeout);
+
+        if (res.error) {
+          Audio.error();
+          el.feedback.textContent = res.error;
+          el.inputBox.classList.remove('anim-shake');
+          void el.inputBox.offsetWidth;
+          el.inputBox.classList.add('anim-shake');
+          return;
+        }
+
+        stopTimer();
+        if (!isTimeout) {
+          state.used.add(norm(el.input.value));
+          state.used.add(norm(res.term));
+        }
+
+        r.result = res;
+        state.phase = 'revealed';
+
+        // Advance down the symmetric binary tree (left or right child based on rarity)
+        const nextDepth = Math.min(getMaxDepth(), state.activeDepth + 1);
+        if (nextDepth > state.activeDepth) {
+          const parentIdx = state.path[state.activeDepth] ?? 0;
+          const goRight = res.score >= 50 || (hashStr(res.term) % 2 === 1);
+          const childIdx = parentIdx * 2 + (goRight ? 1 : 0);
+          state.path.push(childIdx);
+          state.activeDepth = nextDepth;
+        }
+
+        Audio.score(res.score);
+        renderRound();
+      }
+
+      function nextStep() {
+        if (state.phase === 'playing') {
+          submitAnswer(false);
+          return;
+        }
+        if (state.phase === 'revealed') {
+          Audio.click();
+          if (state.idx >= 6) {
+            finishRun();
+          } else {
+            state.idx += 1;
+            state.phase = 'playing';
+            renderRound();
+            startTimer();
+            el.input.focus();
+          }
+        }
+      }
+
+      function finishRun() {
+        stopTimer();
+        state.phase = 'finished';
+        const score = totalScore();
+        const st = loadStats();
+        if (state.mode === 'daily') {
+          const today = todayKey();
+          if (st.lastKey !== today) {
+            st.dailies += 1;
+            st.streak += 1;
+            st.lastKey = today;
+          }
+        }
+        if (score > st.best) st.best = score;
+        saveStats(st);
+        openSummary();
+      }
+
+      function openSummary() {
+        const score = totalScore();
+        const played = state.rounds.filter((r) => r.result).length || 1;
+        const asymptotes = state.rounds.filter((r) => r.result && r.result.score >= 95).length;
+        const { rank, percentile } = computeRankAndPercentile(score);
+        const st = loadStats();
+
+        document.getElementById('sum-sub').textContent = `${curSubj().name} · ${state.mode === 'daily' ? todayKey() : 'Practice'} · Best ${st.best}`;
+        document.getElementById('sum-total').textContent = String(score);
+        document.getElementById('sum-avg').textContent = String(Math.round(score / played));
+        document.getElementById('sum-streak').textContent = String(st.streak);
+        document.getElementById('sum-rank').textContent = rank;
+        document.getElementById('sum-percentile').textContent = percentile;
+        document.getElementById('sum-asymptotes').textContent = String(asymptotes);
+
+        document.getElementById('sum-list').innerHTML = state.rounds.map((r, i) => {
+          const s = r.result ? r.result.score : 0;
+          const m = tierMeta(s);
+          return `
+            <div class="font-mono" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#FBF8F4;border:2px solid #2B211D;border-radius:8px;font-size:11px;">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>R${i + 1}</strong> ${r.result ? r.result.term : '—'}</span>
+              <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <span style="background:${m.isAsymptote ? '#DF2E07' : '#D7BAAB'};color:${m.isAsymptote ? '#F4EEE8' : '#2B211D'};border:1.5px solid #2B211D;border-radius:99px;padding:1px 7px;font-size:9px;font-weight:800;">${m.label}</span>
+                <strong>+${s}</strong>
+              </span>
+            </div>
+          `;
+        }).join('');
+        el.summaryModal.classList.remove('hidden');
+      }
+
+      function copyShare() {
+        const score = totalScore();
+        const { rank, percentile } = computeRankAndPercentile(score);
+        const grid = state.rounds.map((r) => {
+          const s = r.result ? r.result.score : 0;
+          if (s >= 90) return '🟥';
+          if (s >= 65) return '🟫';
+          if (s > 0) return '⬜';
+          return '⬛';
+        }).join('');
+        const text = `BranchOut · ${curSubj().name}\n${grid}  ${score}/700\nRank: ${rank} (${percentile}) · Streak: ${loadStats().streak}`;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Share card copied!');
+        } catch {
+          showToast('Copy failed');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // =====================================================================
+      // 7. Events
+      // =====================================================================
+      document.querySelectorAll('.start-subj-btn, .hdr-subj-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          Audio.click();
+          applySubject(b.dataset.subject);
+        });
+      });
+      document.getElementById('btn-landing-start').addEventListener('click', () => {
+        Audio.click();
+        el.landingOverlay.classList.add('hidden');
+        el.startOverlay.classList.remove('hidden');
+      });
+      document.getElementById('btn-play-daily').addEventListener('click', () => { Audio.click(); startRun('daily'); });
+      document.getElementById('btn-play-practice').addEventListener('click', () => { Audio.click(); startRun('practice'); });
+      el.btnAction.addEventListener('click', nextStep);
+      el.btnMute.addEventListener('click', () => {
+        const muted = Audio.toggleMute();
+        el.btnMute.textContent = muted ? '×' : '−';
+        el.btnMute.style.color = muted ? '#DF2E07' : '#2B211D';
+      });
+      document.getElementById('btn-open-summary').addEventListener('click', () => { Audio.click(); openSummary(); });
+      document.getElementById('btn-close-summary').addEventListener('click', () => { Audio.click(); el.summaryModal.classList.add('hidden'); });
+      document.getElementById('btn-share').addEventListener('click', copyShare);
+      document.getElementById('btn-restart').addEventListener('click', () => { Audio.click(); startRun('practice'); });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && el.summaryModal.classList.contains('hidden')) {
+          if (state.phase === 'playing' || state.phase === 'revealed') {
+            e.preventDefault();
+            nextStep();
+          }
+        }
+      });
+
+      window.onload = () => {
+        applySubject('cs');
+        resizeCanvas();
+        requestAnimationFrame(drawTree);
+      };
+    })();
+  </script>
+</body>
+</html>
